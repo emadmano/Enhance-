@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Enhance Bucks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ee;--card:#f8f9f6;--ink:#3b4a45;--mute:#7d8c86;--sage:#8fa89b;--deep:#5f7d72;--line:#dbe2dc}
+@media(prefers-color-scheme:dark){:root{--bg:#1f2623;--card:#28312d;--ink:#e3e9e5;--mute:#98a8a1;--sage:#6f8f82;--deep:#8fb0a2;--line:#37433e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);max-width:520px;margin:auto;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:18px 0 8px}
+header img{width:46px;height:46px;border-radius:14px;background:#fff}
+h1{font-size:21px;margin:0;font-weight:800;letter-spacing:.2px}
+header small{display:block;color:var(--mute);font-size:12px}
+header button{margin-inline-start:auto;background:none;border:0;color:var(--mute);font-size:22px;padding:8px}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.drop{width:100%;aspect-ratio:4/5;background:var(--card);border:1.5px dashed var(--sage);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);overflow:hidden;position:relative}
+.drop img.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop .big{width:84px;height:84px;opacity:.9}
+.cmp{position:absolute;inset:0;touch-action:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--card)}
+.cmp .top{clip-path:inset(0 0 0 50%)}
+.bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 6px #0004}
+.tag{position:absolute;top:12px;background:#0006;color:#fff;font-size:11px;padding:3px 10px;border-radius:99px}
+.btns{display:grid;gap:10px;padding-bottom:20px}
+button.main{background:var(--deep);color:#fff;border:0;border-radius:20px;padding:17px;font:800 18px Cairo,sans-serif}
+button.main:disabled{opacity:.55}
+button.sub{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:13px;font:600 15px Cairo,sans-serif}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spin{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--deep);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.msg{text-align:center;color:var(--mute);font-size:14px;min-height:20px;padding:0 6px 8px}
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(92vw,440px);padding:22px;font-family:Cairo,sans-serif}
+dialog::backdrop{background:#0006}
+dialog input{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;direction:ltr;margin:10px 0}
+dialog p{color:var(--mute);font-size:13px;line-height:1.7;margin:4px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px;gap:4px;margin:6px 0 0}
+.seg button{border:0;background:none;color:var(--mute);font:600 14px Cairo,sans-serif;padding:10px;border-radius:14px}
+.seg button.on{background:var(--deep);color:#fff}
+header #gear{display:none}body.online header #gear{display:block}
+dialog select{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <div><h1>Enhance Bucks</h1><small>تحسين الصور بضغطة واحدة</small></div><button id="gear" aria-label="الإعدادات">⚙</button>
+  
+</header>
+<div class="seg"><button id="mOff" class="on">بدون إنترنت</button><button id="mOn">أونلاين ✨</button></div>
+
+<div class="stage"><div class="drop" id="drop">
+  <img class="big" src="logo.png" id="ph" alt="">
+  <span id="hint">اختر صورة من المعرض</span>
+  <img class="preview" id="pv" hidden alt="">
+  <div class="cmp" id="cmp" hidden>
+    <img id="imgA" alt=""><img class="top" id="imgB" alt="">
+    <div class="bar" id="bar"></div><span class="tag" style="right:12px">قبل</span><span class="tag" style="left:12px">بعد</span>
+  </div>
+</div></div>
+
+<div class="msg" id="msg"></div>
+<div class="btns">
+  <button class="sub" id="pick">اختيار صورة</button>
+  <button class="main" id="go" disabled>تحسين الصورة</button>
+  <div class="row" id="after" hidden><button class="sub" id="save">حفظ / مشاركة</button><button class="sub" id="again">صورة جديدة</button></div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+
+
+<dialog id="dlg">
+  <b>إعدادات الوضع الأونلاين</b>
+  <p>النوع:</p>
+  <select id="prov"><option value="oai">OpenAI-compatible (مثل Pollinations)</option><option value="gem">Gemini</option></select>
+  <input id="base" placeholder="Base URL" autocomplete="off">
+  <input id="model" placeholder="اسم الموديل (Model)" autocomplete="off">
+  <input id="key" placeholder="API Key" autocomplete="off">
+  <p>المفتاح والإعدادات تُحفظ على جهازك فقط.</p>
+  <button class="main" style="width:100%" id="ok">حفظ</button>
+</dialog>
+<script src="lib/tf.min.js"></script><script src="lib/upscaler.min.js"></script><script src="lib/x2.min.js"></script><script src="lib/x4.min.js"></script>
+<script>
+const PROMPT="Enhance and fully restore this extremely low-resolution, heavily JPEG-compressed, pixelated photograph: aggressively remove pixelation and compression artifacts, reconstruct ultra-fine texture (skin pores, hair strands, fabric weave, surface micro-details), sharpen focus without introducing halos, upscale to highest available resolution (preferably 8K+), preserve original subject’s pose, lighting and facial identity exactly, maintain natural color tones and original background composition, photorealistic ultra-detailed professional camera quality, masterpiece level.";
+const $=id=>document.getElementById(id);
+const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let srcData=null,outData=null,busy=false,online=st.get('mode')==='on';
+const DEF={oai:{base:'https://gen.pollinations.ai/v1',model:''},gem:{base:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-2.5-flash-image'}};
+function setMode(on){online=on;st.set('mode',on?'on':'off');document.body.classList.toggle('online',on);
+  $('mOn').classList.toggle('on',on);$('mOff').classList.toggle('on',!on);
+  $('go').textContent=on?'✨ تحسين بالبرومبت':'تحسين الصورة';
+  $('hint').textContent='اختر صورة من المعرض';}
+$('mOff').onclick=()=>setMode(false);$('mOn').onclick=()=>{setMode(true);if(!st.get('key'))openSet()};
+function openSet(){const pv=st.get('prov')||'oai';$('prov').value=pv;$('base').value=st.get('base')||DEF[pv].base;$('model').value=st.get('model')??DEF[pv].model;$('key').value=st.get('key')||'';$('dlg').showModal()}
+$('gear').onclick=openSet;
+$('prov').onchange=()=>{const d=DEF[$('prov').value];$('base').value=d.base;$('model').value=d.model};
+$('ok').onclick=()=>{['prov','base','model','key'].forEach(k=>st.set(k,$(k).value.trim()));$('dlg').close()};
+$('pick').onclick=$('drop').onclick=()=>{if(!busy)$('file').click()};
+$('again').onclick=()=>{reset();$('file').click()};
+function reset(){srcData=outData=null;$('cmp').hidden=true;$('pv').hidden=true;$('ph').hidden=false;$('hint').hidden=false;$('after').hidden=true;$('go').hidden=false;$('go').disabled=true;$('msg').textContent=''}
+function load(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function fit(im,max){const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=await load(URL.createObjectURL(f));
+  srcData=fit(im,2048).toDataURL('image/jpeg',.95);
+  $('pv').src=srcData;$('pv').hidden=false;$('ph').hidden=true;$('hint').hidden=true;
+  $('cmp').hidden=true;$('after').hidden=true;$('go').hidden=false;$('go').disabled=false;$('msg').textContent='';e.target.value='';
+};
+async function toDataUrl(blob){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)})}
+async function runOnline(){
+  const key=st.get('key'),prov=st.get('prov')||'oai',base=(st.get('base')||DEF[prov].base).replace(/\/$/,''),model=st.get('model')??DEF[prov].model;
+  if(!key){openSet();throw new Error('أدخل المفتاح أولًا')}
+  if(prov==='gem'){
+    const r=await fetch(`${base}/models/${model||DEF.gem.model}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:srcData.split(',')[1]}}]}],generationConfig:{responseModalities:['IMAGE','TEXT']}})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'خطأ في الاتصال');
+    const p=(j.candidates?.[0]?.content?.parts||[]).find(x=>x.inlineData||x.inline_data);if(!p)throw new Error('لم يتم إرجاع صورة');
+    const d=p.inlineData||p.inline_data;return `data:${d.mimeType||d.mime_type};base64,${d.data}`;
+  }
+  const fd=new FormData();fd.append('image',await (await fetch(srcData)).blob(),'in.jpg');fd.append('prompt',PROMPT);if(model)fd.append('model',model);
+  const r=await fetch(`${base}/images/edits`,{method:'POST',headers:{Authorization:'Bearer '+key},body:fd});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||j.message||('HTTP '+r.status));
+  const d=j.data?.[0];if(!d)throw new Error('لم يتم إرجاع صورة');
+  if(d.b64_json)return 'data:image/png;base64,'+d.b64_json;
+  return await toDataUrl(await (await fetch(d.url)).blob());
+}
+async function runLocal(){
+  const im=await load(srcData);const c=fit(im,1200);const small=Math.max(c.width,c.height)<=600;
+  const up=new Upscaler({model:small?window.ESRGANMedium4x:window.ESRGANMedium2x});
+  return up.upscale(c,{patchSize:64,padding:4,output:'base64',progress:p=>{const e=$('pc');if(e)e.textContent='جارٍ التحسين… '+Math.round(p*100)+'%'}});
+}
+$('go').onclick=async()=>{
+  busy=true;$('go').disabled=true;
+  $('msg').innerHTML='<div class="spin" style="margin:0 auto 8px"></div><span id="pc">'+(online?'جارٍ التحسين أونلاين…':'جارٍ التحسين… 0%')+'</span>';
+  try{
+    outData=online?await runOnline():await runLocal();
+    $('imgA').src=srcData;$('imgB').src=outData;$('pv').hidden=true;$('cmp').hidden=false;
+    $('msg').textContent='اسحب على الصورة للمقارنة';$('go').hidden=true;$('after').hidden=false;
+  }catch(e){$('msg').textContent='تعذّر التحسين: '+(e.message||e);$('go').disabled=false}
+  busy=false;
+};
+const cmp=$('cmp');
+function mv(x){const b=cmp.getBoundingClientRect();let p=Math.min(100,Math.max(0,(x-b.left)/b.width*100));
+  $('imgB').style.clipPath=`inset(0 0 0 ${p}%)`;$('bar').style.left=p+'%'}
+cmp.addEventListener('pointerdown',e=>{cmp.setPointerCapture(e.pointerId);mv(e.clientX)});
+cmp.addEventListener('pointermove',e=>{if(e.buttons)mv(e.clientX)});
+$('save').onclick=async()=>{
+  const P=window.Capacitor&&window.Capacitor.Plugins;
+  try{
+    if(P&&P.Filesystem&&P.Share){
+      const w=await P.Filesystem.writeFile({path:'EnhanceBucks_'+Date.now()+'.png',data:outData.split(',')[1],directory:'CACHE'});
+      await P.Share.share({title:'Enhance Bucks',url:w.uri});
+    }else{const a=document.createElement('a');a.href=outData;a.download='EnhanceBucks.png';a.click()}
+  }catch(e){$('msg').textContent='تعذّر الحفظ'}
+};
+setMode(online);
+</script>
+</body>
+</html>
